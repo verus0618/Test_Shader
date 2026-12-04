@@ -25,7 +25,7 @@ Material:
   - _SURFACE_TYPE_TRANSPARENT
   - _USEPARTICLES_ON
   - _USETEXTURES_ON
-  - _UV_TYPE_DEFAULT_UV
+  - _UV_TYPE_RADIAL_UV
   m_InvalidKeywords:
   - _BLEND_TYPES_1_NEW
   - _BLEND_TYPES_1_OVERLAY
@@ -126,7 +126,7 @@ Material:
     - _Taper_Offset: 0
     - _USEPARTICLES: 1
     - _USETEXTURES: 1
-    - _UV_TYPE: 0
+    - _UV_TYPE: 1
     - _ZTest: 4
     - _ZWrite: 0
     - _ZWriteControl: 0

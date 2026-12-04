@@ -6,55 +6,35 @@ using UnityEngine.Rendering;
 using UnityEditor;
 #endif
 
-namespace VFX.Tools
+namespace Game.VFX
 {
-    /// <summary>
-    /// Ribbon mesh built along a cubic Bezier spline, similar to LineRenderer but with Bezier knots,
-    /// a choice of ribbon orientation and a curved cross-section profile.
-    /// Knots and tangents are stored in object space, so moving, rotating or scaling the object moves the ribbon.
-    /// Mesh streams: UV0.x runs along the ribbon (stretched 0 to 1 or tiled by meters), UV0.y runs 0 to 1
-    /// across the width, UV0.z always holds the normalized length 0 to 1; vertex color comes from Color Over Length.
-    /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     [AddComponentMenu("Effects/Spline Ribbon")]
     public sealed class SplineRibbon : MonoBehaviour
     {
-        /// <summary>How the two tangents of a knot are linked.</summary>
         public enum TangentMode
         {
-            /// <summary>Tangents are calculated from the neighbour knots, giving a smooth curve.</summary>
             Auto,
-            /// <summary>Both tangents keep the same length and point in opposite directions.</summary>
             Mirrored,
-            /// <summary>Both tangents point in opposite directions but keep their own length.</summary>
             Aligned,
-            /// <summary>Tangents are independent, which allows sharp corners.</summary>
             Free,
         }
 
-        /// <summary>How the ribbon plane is oriented along the curve.</summary>
         public enum RibbonFacing
         {
-            /// <summary>The ribbon faces Facing Vector in object space, like LineRenderer Transform Z alignment.</summary>
             Local,
-            /// <summary>The ribbon turns to the camera, like TrailRenderer View alignment.</summary>
             Camera,
-            /// <summary>Starts facing Facing Vector and then twists as little as possible along the curve.</summary>
             MinimumTwist,
         }
 
-        /// <summary>How UV0.x is laid out along the ribbon.</summary>
         public enum TextureMode
         {
-            /// <summary>UV0.x runs 0 to 1 over the whole ribbon.</summary>
             Stretch,
-            /// <summary>UV0.x repeats every Tile Length meters.</summary>
             Tile,
         }
 
-        /// <summary>One control point of the spline. Position and tangents are in object space.</summary>
         [Serializable]
         public sealed class Knot
         {
@@ -77,24 +57,16 @@ namespace VFX.Tools
             [Tooltip("Rotation of the ribbon around the curve at this knot, in degrees. Blends to the next knot.")]
             public float roll;
 
-            /// <summary>Sets the incoming tangent and updates the outgoing one according to the tangent mode.</summary>
             public void SetTangentIn(Vector3 value)
             {
                 tangentIn = value;
                 tangentOut = MatchOpposite(value, tangentOut);
             }
 
-            /// <summary>Sets the outgoing tangent and updates the incoming one according to the tangent mode.</summary>
             public void SetTangentOut(Vector3 value)
             {
                 tangentOut = value;
                 tangentIn = MatchOpposite(value, tangentIn);
-            }
-
-            /// <summary>Returns a copy of this knot.</summary>
-            public Knot Clone()
-            {
-                return (Knot)MemberwiseClone();
             }
 
             private Vector3 MatchOpposite(Vector3 edited, Vector3 opposite)
@@ -113,16 +85,15 @@ namespace VFX.Tools
 
         private struct PathSample
         {
-            public Vector3 position; // Object space.
-            public Vector3 tangent;  // Object space, normalized.
-            public float width;      // Knot width multiplier.
-            public float roll;       // Degrees.
-            public float distance;   // Distance from the start along the path.
+            public Vector3 position;
+            public Vector3 tangent;
+            public float width;
+            public float roll;
+            public float distance;
         }
 
         private const float DefaultTangentLength = 0.5f;
-        // Auto tangents use a third of the distance to the neighbour, which is how Catmull-Rom maps to Bezier.
-        private const float AutoTangentScale = 1f / 3f;
+        private const float CatmullRomToBezierTangentScale = 1f / 3f;
         private const float MinPointSpacingSqr = 1e-10f;
         private const float MinDirectionSqr = 1e-8f;
         private const float ProfileSlopeStep = 0.01f;
@@ -193,27 +164,23 @@ namespace VFX.Tools
         private Mesh _mesh;
         private bool _dirty = true;
 
-        /// <summary>Number of Bezier curves between knots (one less than the knot count unless the spline is closed).</summary>
         public int SegmentCount
         {
             get
             {
                 if (knots == null || knots.Count < 2)
+                {
                     return 0;
+                }
                 return closed ? knots.Count : knots.Count - 1;
             }
         }
 
-        /// <summary>Rebuilds the mesh before the next render. Call it after changing knots from code.</summary>
         public void RequestRebuild()
         {
             _dirty = true;
         }
 
-        /// <summary>
-        /// Returns the tangents the curve actually uses for a knot, relative to the knot position.
-        /// For Auto knots they are calculated from the neighbours; otherwise the stored tangents are returned.
-        /// </summary>
         public void GetResolvedTangents(int index, out Vector3 tangentIn, out Vector3 tangentOut)
         {
             Knot knot = knots[index];
@@ -231,7 +198,6 @@ namespace VFX.Tools
             Vector3 previous = hasPrevious ? knots[(index - 1 + count) % count].position : position;
             Vector3 next = hasNext ? knots[(index + 1) % count].position : position;
 
-            // Inner knots point from the previous neighbour to the next one; end knots point at their only neighbour.
             Vector3 direction = next - previous;
             if (direction.sqrMagnitude < MinDirectionSqr)
             {
@@ -241,11 +207,10 @@ namespace VFX.Tools
             }
 
             direction.Normalize();
-            tangentOut = direction * (Vector3.Distance(position, next) * AutoTangentScale);
-            tangentIn = -direction * (Vector3.Distance(position, previous) * AutoTangentScale);
+            tangentOut = direction * (Vector3.Distance(position, next) * CatmullRomToBezierTangentScale);
+            tangentIn = -direction * (Vector3.Distance(position, previous) * CatmullRomToBezierTangentScale);
         }
 
-        /// <summary>Returns the four Bezier control points of a curve in object space.</summary>
         public void GetSegment(int segment, out Vector3 p0, out Vector3 p1, out Vector3 p2, out Vector3 p3)
         {
             int end = (segment + 1) % knots.Count;
@@ -258,7 +223,6 @@ namespace VFX.Tools
             p2 = p3 + endIn;
         }
 
-        /// <summary>Evaluates a cubic Bezier curve at t in [0, 1].</summary>
         public static Vector3 EvaluateBezier(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
         {
             float u = 1f - t;
@@ -285,7 +249,9 @@ namespace VFX.Tools
 #endif
             MeshFilter meshFilter = GetComponent<MeshFilter>();
             if (meshFilter != null && meshFilter.sharedMesh == _mesh)
+            {
                 meshFilter.sharedMesh = null;
+            }
             DestroySafe(_mesh);
             _mesh = null;
         }
@@ -293,37 +259,38 @@ namespace VFX.Tools
         private void OnValidate()
         {
             if (knots == null)
+            {
                 knots = new List<Knot>();
+            }
             _dirty = true;
         }
 
 #if UNITY_EDITOR
-        // Called when the component is added or reset in the Inspector.
         private void Reset()
         {
-            var meshRenderer = GetComponent<MeshRenderer>();
+            MeshRenderer meshRenderer = GetComponent<MeshRenderer>();
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             if (meshRenderer.sharedMaterial == null)
+            {
                 meshRenderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(DefaultMaterialPath);
+            }
             _dirty = true;
         }
 #endif
 
-        #region Mesh building
-
-        // Local and Minimum Twist do not depend on the viewer, so they only rebuild after a change.
-        // Camera facing rebuilds the vertices for every camera; URP renders cameras one after another,
-        // and this callback runs before culling, so the mesh and its bounds are ready for that camera.
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera cam)
         {
             if (_mesh == null || cam.cameraType == CameraType.Preview)
+            {
                 return;
+            }
 
-            bool cameraFacing = facing == RibbonFacing.Camera;
-            if (!_dirty && !cameraFacing)
-                return;
-
-            BuildMesh(cameraFacing ? cam : null);
+            bool facesCamera = facing == RibbonFacing.Camera;
+            bool needsRebuildForThisCamera = _dirty || facesCamera;
+            if (needsRebuildForThisCamera)
+            {
+                BuildMesh(facesCamera ? cam : null);
+            }
         }
 
         private void BuildMesh(Camera cam)
@@ -350,10 +317,7 @@ namespace VFX.Tools
             }
             else
             {
-                _mesh.SetVertices(_vertices);
-                _mesh.SetNormals(_normals);
-                _mesh.SetTangents(_tangents);
-                _mesh.RecalculateBounds();
+                UploadVertexStreams();
             }
         }
 
@@ -362,7 +326,9 @@ namespace VFX.Tools
             _path.Clear();
             int segments = SegmentCount;
             if (segments == 0)
+            {
                 return;
+            }
 
             for (int segment = 0; segment < segments; segment++)
             {
@@ -386,14 +352,16 @@ namespace VFX.Tools
 
         private void AddPathSample(Vector3 position, float sampleWidth, float roll)
         {
-            // Coincident points have no direction and would break the ribbon orientation.
             int last = _path.Count - 1;
             float distance = 0f;
             if (last >= 0)
             {
                 Vector3 offset = position - _path[last].position;
-                if (offset.sqrMagnitude < MinPointSpacingSqr)
+                bool coincidesWithPrevious = offset.sqrMagnitude < MinPointSpacingSqr;
+                if (coincidesWithPrevious)
+                {
                     return;
+                }
                 distance = _path[last].distance + offset.magnitude;
             }
 
@@ -406,17 +374,15 @@ namespace VFX.Tools
             });
         }
 
-        // Central differences follow the sampled curve and stay stable when a Bezier handle has zero length.
         private void CalculatePathTangents()
         {
             int count = _path.Count;
-            bool wrap = closed && count > 2;
+            bool wrapsAroundClosedSeam = closed && count > 2;
 
             for (int i = 0; i < count; i++)
             {
-                // A closed path repeats the first point at the end, so its neighbours wrap around that seam.
-                int previous = i > 0 ? i - 1 : (wrap ? count - 2 : 0);
-                int next = i < count - 1 ? i + 1 : (wrap ? 1 : count - 1);
+                int previous = i > 0 ? i - 1 : (wrapsAroundClosedSeam ? count - 2 : 0);
+                int next = i < count - 1 ? i + 1 : (wrapsAroundClosedSeam ? 1 : count - 1);
 
                 PathSample sample = _path[i];
                 Vector3 direction = _path[next].position - _path[previous].position;
@@ -425,7 +391,6 @@ namespace VFX.Tools
             }
         }
 
-        // The profile does not change along the ribbon, so its height and slope are sampled once per rebuild.
         private void BuildProfile()
         {
             _profileLift.Clear();
@@ -437,7 +402,6 @@ namespace VFX.Tools
                 float before = Mathf.Max(0f, s - ProfileSlopeStep);
                 float after = Mathf.Min(1f, s + ProfileSlopeStep);
 
-                // Lift and slope are relative to the width, so the shape scales with the ribbon taper.
                 _profileLift.Add(profile.Evaluate(s) * profileDepth);
                 _profileSlope.Add((profile.Evaluate(after) - profile.Evaluate(before)) / (after - before) * profileDepth);
             }
@@ -471,16 +435,15 @@ namespace VFX.Tools
                         side = Vector3.Cross(toCamera, tangent);
                         break;
                     case RibbonFacing.MinimumTwist:
-                        // Parallel transport: keep the previous side and only remove the part along the new tangent.
-                        side = i == 0 ? Vector3.Cross(localFacing, tangent) : previousSide - tangent * Vector3.Dot(previousSide, tangent);
+                        side = i == 0 ? Vector3.Cross(localFacing, tangent) : ParallelTransport(previousSide, tangent);
                         break;
                     default:
                         side = Vector3.Cross(localFacing, tangent);
                         break;
                 }
 
-                // When the curve runs straight along the facing direction the side is undefined; keep the last one.
-                side = side.sqrMagnitude < MinDirectionSqr ? previousSide : side.normalized;
+                bool sideIsUndefined = side.sqrMagnitude < MinDirectionSqr;
+                side = sideIsUndefined ? previousSide : side.normalized;
                 previousSide = side;
 
                 Vector3 normal = Vector3.Cross(tangent, side);
@@ -498,7 +461,7 @@ namespace VFX.Tools
 
         private void AddCrossSection(Vector3 center, Vector3 tangent, Vector3 side, Vector3 normal, float sectionWidth)
         {
-            var meshTangent = new Vector4(tangent.x, tangent.y, tangent.z, 1f);
+            Vector4 meshTangent = new Vector4(tangent.x, tangent.y, tangent.z, 1f);
 
             for (int j = 0; j <= profileSegments; j++)
             {
@@ -506,8 +469,7 @@ namespace VFX.Tools
                 float lift = _profileLift[j] * sectionWidth;
 
                 _vertices.Add(center + side * across + normal * lift);
-                // Tilt the normal against the profile slope so lighting follows the curved cross-section.
-                _normals.Add((normal - side * _profileSlope[j]).normalized);
+                _normals.Add(TiltNormalAlongProfileSlope(normal, side, _profileSlope[j]));
                 _tangents.Add(meshTangent);
             }
         }
@@ -534,21 +496,25 @@ namespace VFX.Tools
                     _colors.Add(color);
                 }
 
-                if (i == last)
-                    continue;
-
-                for (int j = 0; j < profileSegments; j++)
+                if (i < last)
                 {
-                    // Clockwise winding as seen from the side the normal points to (Unity front face).
-                    int a = i * stride + j;
-                    int b = a + stride;
-                    _indices.Add(a);
-                    _indices.Add(b);
-                    _indices.Add(a + 1);
-                    _indices.Add(b);
-                    _indices.Add(b + 1);
-                    _indices.Add(a + 1);
+                    AddQuadStrip(i * stride, stride);
                 }
+            }
+        }
+
+        private void AddQuadStrip(int rowStart, int stride)
+        {
+            for (int j = 0; j < profileSegments; j++)
+            {
+                int a = rowStart + j;
+                int b = a + stride;
+                _indices.Add(a);
+                _indices.Add(b);
+                _indices.Add(a + 1);
+                _indices.Add(b);
+                _indices.Add(b + 1);
+                _indices.Add(a + 1);
             }
         }
 
@@ -564,22 +530,38 @@ namespace VFX.Tools
             _mesh.SetTriangles(_indices, 0, true);
         }
 
+        private void UploadVertexStreams()
+        {
+            _mesh.SetVertices(_vertices);
+            _mesh.SetNormals(_normals);
+            _mesh.SetTangents(_tangents);
+            _mesh.RecalculateBounds();
+        }
+
         private Vector3 GetLocalFacingVector()
         {
             return facingVector.sqrMagnitude < MinDirectionSqr ? Vector3.forward : facingVector.normalized;
+        }
+
+        private static Vector3 ParallelTransport(Vector3 previousSide, Vector3 tangent)
+        {
+            return previousSide - tangent * Vector3.Dot(previousSide, tangent);
+        }
+
+        private static Vector3 TiltNormalAlongProfileSlope(Vector3 normal, Vector3 side, float slope)
+        {
+            return (normal - side * slope).normalized;
         }
 
         private static Vector3 GetAnyPerpendicular(Vector3 direction)
         {
             Vector3 perpendicular = Vector3.Cross(direction, Vector3.up);
             if (perpendicular.sqrMagnitude < MinDirectionSqr)
+            {
                 perpendicular = Vector3.Cross(direction, Vector3.right);
+            }
             return perpendicular.normalized;
         }
-
-        #endregion
-
-        #region Helpers
 
         private static List<Knot> CreateDefaultKnots()
         {
@@ -594,13 +576,17 @@ namespace VFX.Tools
         private static void DestroySafe(UnityEngine.Object obj)
         {
             if (obj == null)
+            {
                 return;
+            }
             if (Application.isPlaying)
+            {
                 Destroy(obj);
+            }
             else
+            {
                 DestroyImmediate(obj);
+            }
         }
-
-        #endregion
     }
 }
