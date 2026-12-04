@@ -1455,6 +1455,7 @@ Transform:
   - {fileID: 8809046176591174630}
   - {fileID: 4381918511576915037}
   - {fileID: 1509332977}
+  - {fileID: 1951986794}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1292912551
@@ -7457,7 +7458,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1124013304}
     m_Modifications:
     - target: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7477,15 +7478,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -7512,6 +7513,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7169149337099657467, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
+      propertyPath: m_Icon
+      value: 
+      objectReference: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
+    - target: {fileID: 7169149337099657467, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
       propertyPath: m_Name
       value: SplineRibbon_TEST
       objectReference: {fileID: 0}
@@ -7520,6 +7525,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
+--- !u!4 &1951986794 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 903897358375199101, guid: e1d71438c34932146b8f9a4c444782cb, type: 3}
+  m_PrefabInstance: {fileID: 1951986793}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2020331321
 GameObject:
   m_ObjectHideFlags: 0
@@ -10959,4 +10969,3 @@ SceneRoots:
   - {fileID: 1124013304}
   - {fileID: 6189123480828444656}
   - {fileID: 205458527105166792}
-  - {fileID: 1951986793}
