@@ -342,7 +342,12 @@
         "preventRotation": false
     },
     "m_Path": "Sub Graphs",
+    "m_DeprecateSubgraph": false,
+    "m_DeprecateSubgraphMessage": "",
     "m_GraphPrecision": 1,
+    "m_CustomPragmas": [],
+    "m_CustomDefines": [],
+    "m_CustomIncludes": [],
     "m_PreviewMode": 2,
     "m_OutputNode": {
         "m_Id": "7c552e674f55429daccf00056803544e"
@@ -356,7 +361,7 @@
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
     "m_ObjectId": "067dbea36bcd44be9a216b00db6f0e3f",
     "m_Id": 0,
-    "m_DisplayName": "Param",
+    "m_DisplayName": "HSV",
     "m_SlotType": 1,
     "m_Hidden": false,
     "m_HideConnector": false,
@@ -610,7 +615,7 @@
             "serializedVersion": "2",
             "x": 568.391357421875,
             "y": -983.4573974609375,
-            "width": 130.00006103515626,
+            "width": 130.00006103515625,
             "height": 142.0
         }
     },
@@ -844,7 +849,7 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -339.60870361328127,
+            "x": -339.60870361328125,
             "y": -819.4573974609375,
             "width": 126.0,
             "height": 118.0
@@ -1088,7 +1093,7 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -339.60870361328127,
+            "x": -339.60870361328125,
             "y": -1055.4573974609375,
             "width": 126.0,
             "height": 118.0
@@ -1641,7 +1646,7 @@
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
     "m_ObjectId": "be90c13e2f4b45f1b20219cd35459f56",
     "m_Id": 0,
-    "m_DisplayName": "Param",
+    "m_DisplayName": "HSV",
     "m_SlotType": 1,
     "m_Hidden": false,
     "m_HideConnector": false,
@@ -1718,7 +1723,7 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -339.60870361328127,
+            "x": -339.60870361328125,
             "y": -937.4573974609375,
             "width": 126.0,
             "height": 117.99996948242188
@@ -1939,7 +1944,7 @@
             "serializedVersion": "2",
             "x": -114.1802978515625,
             "y": -959.1241455078125,
-            "width": 139.99993896484376,
+            "width": 139.99993896484375,
             "height": 166.00003051757813
         }
     },
@@ -2175,10 +2180,10 @@
     "promotedFromAssetID": "",
     "promotedFromCategoryName": "",
     "promotedOrdering": -1,
-    "m_Name": "Param",
+    "m_Name": "HSV",
     "m_DefaultRefNameVersion": 1,
-    "m_RefNameGeneratedByDisplayName": "Param",
-    "m_DefaultReferenceName": "_Param",
+    "m_RefNameGeneratedByDisplayName": "HSV",
+    "m_DefaultReferenceName": "_HSV",
     "m_OverrideReferenceName": "",
     "m_GeneratePropertyBlock": true,
     "m_UseCustomSlotLabel": false,
@@ -2192,10 +2197,10 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": {
-        "x": 1.0,
+        "x": 0.0,
         "y": 1.0,
         "z": 1.0,
-        "w": 0.0
+        "w": 1.0
     }
 }
 

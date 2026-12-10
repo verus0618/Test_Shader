@@ -161,12 +161,14 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 1
     - _USEPARTICLE: 0
+    - _UpperMask: 1
     - _WindCurve: 10
     - _WindCurveStrength: 0.5
     - _ZTest: 4
     - _ZWrite: 0
     - _ZWriteControl: 0
     m_Colors:
+    - _Camera_Fade: {r: 0, g: 0.001, b: 0, a: 0}
     - _Color: {r: 2.9960785, g: 0.4085614, b: 0.07843135, a: 1}
     - _ColorMask_MinMax: {r: 0.15, g: 2, b: 0, a: 0}
     - _Color_1: {r: 0, g: 0.115183115, b: 2, a: 1}
@@ -207,5 +209,7 @@ Material:
     - _Shape_Br_Con_Int: {r: 2, g: 1, b: 1, a: 0}
     - _Shape_BrightnessConrastDisolve: {r: 3, g: 1, b: 0, a: 0}
     - _Shape_MinMax: {r: 0, g: 0.25, b: 0, a: 0}
+    - _Soft: {r: 0, g: 0, b: 0, a: 0}
+    - _WindCurve_MinMax: {r: 0, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
