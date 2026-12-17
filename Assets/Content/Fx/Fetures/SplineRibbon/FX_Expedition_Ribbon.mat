@@ -29,7 +29,7 @@ Material:
   m_InvalidKeywords:
   - _CUSTOMDATA_TYPE_NONE
   - _DEBUG_NONE
-  m_LightmapFlags: 2
+  m_LightmapFlags: 10
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
@@ -121,6 +121,7 @@ Material:
     - _SUPPORT_TEXTURE: 0
     - _SWITCHTEXTURES: 0
     - _Saturation: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0
     - _Softness: 1
     - _SrcBlend: 5
@@ -137,6 +138,7 @@ Material:
     - _WingDisplacement: 1
     - _WingPanner: 2
     - _WorkflowMode: 1
+    - _WritesColor: 1
     - _ZTest: 4
     - _ZWrite: 0
     - _ZWriteControl: 0
@@ -169,4 +171,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
+  version: 11

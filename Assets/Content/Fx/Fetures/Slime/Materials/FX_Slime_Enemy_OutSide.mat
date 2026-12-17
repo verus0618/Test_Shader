@@ -19,7 +19,7 @@ Material:
   m_InvalidKeywords:
   - _DEBUG_NONE
   - _DISPLACEMENTTYPE_UV
-  m_LightmapFlags: 2
+  m_LightmapFlags: 10
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: 3000
@@ -176,6 +176,7 @@ Material:
     - _FresnelCore_Min: 0.3
     - _FresnelEdge_Max: 0.8
     - _FresnelEdge_Min: 0.5
+    - _Hit_Controller: 0
     - _InDepth: 0.25
     - _InScenColor: 1
     - _LightDirrection_Rotate: 180
@@ -233,6 +234,8 @@ Material:
     - _SSS_MainLight_Intensity: 2
     - _SSS_Normal_Influence: 0.1
     - _SSS_Power: 2
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Scroll_X: 0.3
     - _Scroll_Y: 0.3
     - _Scroll_Z: 0.3
@@ -301,6 +304,8 @@ Material:
     - _FaceColor: {r: 0.45098042, g: 0.7734282, b: 1, a: 1}
     - _FireColor1: {r: 0.68867916, g: 0.82244986, b: 1, a: 1}
     - _Fresnel_MinMax: {r: 0.5, g: 1, b: 0, a: 0}
+    - _HitColor: {r: 0.7998468, g: 1, b: 0, a: 1}
+    - _Hit_ColorMinMax: {r: 0, g: 1, b: 0, a: 0}
     - _LightDirrection: {r: 1, g: 0, b: 0, a: 0}
     - _MatcapColor1: {r: 0.36163503, g: 0.62520033, b: 1, a: 1}
     - _MatcapColor2: {r: 0.3046008, g: 0.28616333, b: 1, a: 1}
@@ -335,4 +340,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
+  version: 11

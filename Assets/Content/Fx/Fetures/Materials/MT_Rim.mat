@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords:
   - _SURFACE_TYPE_TRANSPARENT
   m_InvalidKeywords: []
-  m_LightmapFlags: 2
+  m_LightmapFlags: 10
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: 3000
@@ -65,6 +65,7 @@ Material:
     - _ReceiveShadows: 1
     - _RotateVector: 0
     - _RoughnessPower: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _SrcBlend: 5
     - _SrcBlendAlpha: 1
     - _Step: 0.4
@@ -74,6 +75,7 @@ Material:
     - _Surface: 1
     - _Vector_Rotate: 85
     - _WorkflowMode: 1
+    - _WritesColor: 1
     - _ZTest: 4
     - _ZWrite: 0
     - _ZWriteControl: 0
@@ -97,4 +99,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
+  version: 11
